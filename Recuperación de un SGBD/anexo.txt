@@ -1,0 +1,49 @@
+¿Qué es la recuperación?
+son tecnicas que nos perimiten devolver una base de datos a un estado consistente despues de presentar un fallo sin perder datos confirmados "commit"
+
+EDO: reaplica las transacciones confirmadas que no estaban en disco
+UNDO: revierte las transacciones que no alcanzaron a hacer COMMIT
+
+Respaldo lógico con mariadb-dump
+genera un archivo .sql con las sentencias necesarias para reconstruir la base, es porrable y legible para bases pequeñas o medianas
+
+--single-transaction: Copia consistente de tablas InnoDB sin bloquear
+--routines --triggers --events:	Incluye procedimientos, triggers y eventos
+--databases: Incluye CREATE DATABASE en el archivo
+--all-databases:	Respalda todo el servidor
+--master-data=2: Guarda en el archivo la posición del binlog (clave para PITR)
+--flush-logs: Rota el binlog al iniciar el respaldo
+
+ -Para poder restaurar una base se ocupa el siguiente comando
+ mariadb -u root -p< base_restaurada.sql
+
+-Respaldo físico con mariadb-backup (Mariabackup)
+copia archivos de datos en caliente(sin detener mariadb) se usa en especial para bases grandes y soporta respaldos incrementales
+
+-Recuperación a un punto en el tiempo (PITR) con binlog
+combina un respaldo completo con los binlogs para restaurar la base a un instante exacto 
+
+-Recuperación automática tras caída (crash recovery)
+es el proceso automatico de innodb 
+
+-Recuperación forzada con innodb_force_recovery (último recurso)
+se ocupa cuanod mariadb no arranca por corrupcion de innodb
+
+-Replicación y alta disponibilidad
+manitiene una o mas replicas que copian continuamente los cambios del servidor principal y si en dados casos la principal se cae una replica tomara su lugar
+
+
+-Plan de actuación ante un incidente
+Identificar el tipo de fallo (caída, corrupción, error humano).
+Contener: detener escrituras si es necesario.
+Elegir el método según la tabla de abajo.
+Recuperar siguiendo los pasos del método.
+Verificar integridad (CHECK TABLE, conteos, pruebas de la aplicación).
+Documentar qué pasó y mejorar el plan.
+
+
+Conceptos para definir la estrategia
+RPO (Recovery Point Objective): cuántos datos puedo permitirme perder.
+RTO (Recovery Time Objective): cuánto tiempo puedo estar caído.
+Regla 3-2-1: 3 copias, en 2 tipos de medios distintos, 1 fuera del sitio.
+Probar las restauraciones periódicamente: un backup no probado no es confiable.
