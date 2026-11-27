@@ -1,0 +1,42 @@
+-¿Qué es la migración?
+la migracion de una base de datos es el proceso de trasladar una estructura, datos y logica(tablas, vistas, procedimientos, triggers, eventos, usuarios y permisos)
+
+-En MariaDB los casos más comunes son:
+Pasar la base a otro servidor (nuevo hardware, otra red).
+Actualizar de versión (ej. 10.6 → 11.4).
+Migrar de MySQL a MariaDB.
+Migrar desde otro motor (PostgreSQL, SQL Server, Oracle) hacia MariaDB.
+Mover de local (on-premise) a la nube (Amazon RDS for MariaDB, Azure, SkySQL, etc.).
+
+-Estrategias
+
+Big Bang	Se detiene el sistema, se migra todo y se cambia	BD pequeñas o con ventana de mantenimiento amplia
+
+Con replicación	Se monta el destino como réplica, se sincroniza y se hace el corte	Mínimo tiempo de inactividad
+
+Por fases	Se migra por módulos o por tablas	Sistemas grandes
+
+
+-Problemas frecuentes y soluciones
+
+ERROR 1227: Access denied; you need SUPER
+DEFINER o SET privilegiado en el dump	Crear el usuario definer o quitar DEFINER con sed
+
+Caracteres raros (Ã±)	
+Charset distinto	Usar utf8mb4 en origen y destino, y --default-character-set=utf8mb4
+
+ERROR 1215: Cannot add foreign key constraint	
+Orden de carga o tipos distintos	SET foreign_key_checks=0; durante la carga
+
+ERROR 1290: secure-file-priv	
+Ruta no permitida para LOAD DATA	Usar la ruta de secure_file_priv
+
+Fechas 0000-00-00 rechazadas	
+sql_mode estricto en el destino	Limpiar datos o ajustar sql_mode temporalmente
+
+Importación muy lenta	
+Índices y checks activos	Desactivar checks y usar transacciones grandes
+
+max_allowed_packet excedido	
+Filas muy grandes	SET GLOBAL max_allowed_packet=256*1024*1024;
+
